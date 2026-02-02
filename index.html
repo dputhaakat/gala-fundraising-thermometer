@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Fundraising Thermometer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --thermo-width: 120px;
+      --thermo-height: 420px;
+      --fill-color: #e63946;
+      --border-color: #dddddd;
+      --bg-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-color);
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thermometer {
+      width: var(--thermo-width);
+      height: var(--thermo-height);
+      border: 5px solid var(--border-color);
+      border-radius: 60px;
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .fill {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(
+        to top,
+        var(--fill-color),
+        #ff7a7a
+      );
+      transition: height 0.8s ease-in-out;
+      border-radius: 50px;
+    }
+
+    .amount {
+      margin-top: 14px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #111;
+      text-align: center;
+    }
+
+    .goal {
+      margin-top: 6px;
+      font-size: 16px;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="thermometer">
+    <div id="fill" class="fill"></div>
+  </div>
+
+  <div id="amount" class="amount">$0</div>
+  <div id="goalText" class="goal"></div>
+
+  <script>
+    /**********************
+     * CONFIGURATION
+     **********************/
+    const DEFAULT_GOAL = 50000;
+    const DEFAULT_RAISED = 0;
+
+    /**********************
+     * READ URL PARAMETERS
+     * Example:
+     * ?raised=27500&goal=50000
+     **********************/
+    const params = new URLSearchParams(window.location.search);
+
+    let goal = parseInt(params.get("goal")) || DEFAULT_GOAL;
+    let raised = parseInt(params.get("raised")) || DEFAULT_RAISED;
+
+    const fillEl = document.getElementById("fill");
+    const amountEl = document.getElementById("amount");
+    const goalEl = document.getElementById("goalText");
+
+    function formatCurrency(value) {
+      return "$" + value.toLocaleString();
+    }
+
+    function updateThermometer(value) {
+      raised = Math.max(0, value);
+      const percent = Math.min((raised / goal) * 100, 100);
+
+      fillEl.style.height = percent + "%";
+      amountEl.textContent = formatCurrency(raised);
+      goalEl.textContent = "Goal: " + formatCurrency(goal);
+    }
+
+    // Initial render
+    updateThermometer(raised);
+
+    /**********************
+     * OPTIONAL: LIVE UPDATE
+     * Call from console or webhook
+     **********************/
+    window.setRaisedAmount = function(newAmount) {
+      updateThermometer(parseInt(newAmount));
+    };
+  </script>
+
+</body>
+</html>
+
